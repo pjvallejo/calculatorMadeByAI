@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <meta name="description" content="A simple, responsive calculator built with HTML, CSS and JavaScript.">
+</head>
+<body>
+  <main class="page">
+    <section class="calculator" role="application" aria-label="Calculator">
+      <div id="display" class="display" aria-live="polite" aria-atomic="true" tabindex="-1">0</div>
+      <div class="keys" id="keys">
+        <button class="key function" data-action="clear" aria-label="All Clear">AC</button>
+        <button class="key function" data-action="sign" aria-label="Toggle Sign">±</button>
+        <button class="key function" data-action="percent" aria-label="Percent">%</button>
+        <button class="key operator" data-action="divide" aria-label="Divide">÷</button>
+
+        <button class="key" data-digit="7">7</button>
+        <button class="key" data-digit="8">8</button>
+        <button class="key" data-digit="9">9</button>
+        <button class="key operator" data-action="multiply" aria-label="Multiply">×</button>
+
+        <button class="key" data-digit="4">4</button>
+        <button class="key" data-digit="5">5</button>
+        <button class="key" data-digit="6">6</button>
+        <button class="key operator" data-action="subtract" aria-label="Subtract">−</button>
+
+        <button class="key" data-digit="1">1</button>
+        <button class="key" data-digit="2">2</button>
+        <button class="key" data-digit="3">3</button>
+        <button class="key operator" data-action="add" aria-label="Add">+</button>
+
+        <button class="key zero" data-digit="0" aria-label="Zero">0</button>
+        <button class="key" data-action="decimal" aria-label="Decimal">.</button>
+        <button class="key equal" data-action="equals" aria-label="Equals">=</button>
+      </div>
+    </section>
+    <footer class="help">
+      <p>Keyboard: 0–9, ., +, -, *, /, Enter, Esc, Backspace, %</p>
+    </footer>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
+
