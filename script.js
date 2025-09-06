@@ -1,3 +1,142 @@
+(() => {
+  "use strict";
+
+  const display = document.getElementById("display");
+  const keysContainer = document.querySelector(".keys");
+
+  /**
+   * Internal state
+   */
+  let currentValue = "0";
+  let accumulator = null; // number
+  let pendingOperator = null; // '+', '−', '×', '÷'
+  let justEvaluated = false;
+
+  function updateDisplay(value) {
+    display.value = value;
+  }
+
+  function inputDigit(digit) {
+    if (justEvaluated && pendingOperator === null) {
+      currentValue = digit === "." ? "0." : digit;
+      justEvaluated = false;
+      updateDisplay(currentValue);
+      return;
+    }
+
+    if (digit === ".") {
+      if (!currentValue.includes(".")) {
+        currentValue += ".";
+      }
+    } else {
+      currentValue = currentValue === "0" ? digit : currentValue + digit;
+    }
+    updateDisplay(currentValue);
+  }
+
+  function clearAll() {
+    currentValue = "0";
+    accumulator = null;
+    pendingOperator = null;
+    justEvaluated = false;
+    updateDisplay(currentValue);
+  }
+
+  function deleteLast() {
+    if (justEvaluated) {
+      // After equals, DEL behaves like AC for clarity
+      clearAll();
+      return;
+    }
+    if (currentValue.length <= 1 || (currentValue.length === 2 && currentValue.startsWith("-"))) {
+      currentValue = "0";
+    } else {
+      currentValue = currentValue.slice(0, -1);
+    }
+    updateDisplay(currentValue);
+  }
+
+  function percent() {
+    const number = parseFloat(currentValue);
+    if (!Number.isFinite(number)) return;
+    currentValue = String(number / 100);
+    updateDisplay(currentValue);
+  }
+
+  function performOperation(operator) {
+    const number = parseFloat(currentValue);
+    if (accumulator === null) {
+      accumulator = number;
+    } else if (pendingOperator) {
+      accumulator = compute(accumulator, number, pendingOperator);
+      updateDisplay(String(accumulator));
+    }
+    pendingOperator = operator;
+    currentValue = "0";
+    justEvaluated = false;
+  }
+
+  function equals() {
+    const number = parseFloat(currentValue);
+    if (pendingOperator === null && accumulator === null) {
+      updateDisplay(currentValue);
+      return;
+    }
+    const result = compute(accumulator ?? number, number, pendingOperator);
+    accumulator = null;
+    pendingOperator = null;
+    currentValue = String(result);
+    justEvaluated = true;
+    updateDisplay(currentValue);
+  }
+
+  function compute(a, b, operator) {
+    switch (operator) {
+      case "+": return a + b;
+      case "−": return a - b;
+      case "×": return a * b;
+      case "÷": return b === 0 ? NaN : a / b;
+      default: return b; // If no operator, return the latest number
+    }
+  }
+
+  keysContainer.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLButtonElement)) return;
+
+    const digit = target.getAttribute("data-digit");
+    const action = target.getAttribute("data-action");
+    const operator = target.getAttribute("data-operator");
+
+    if (digit !== null) {
+      inputDigit(digit);
+      return;
+    }
+    if (action === "clear") { clearAll(); return; }
+    if (action === "delete") { deleteLast(); return; }
+    if (action === "percent") { percent(); return; }
+    if (action === "equals") { equals(); return; }
+    if (action === "operator" && operator) { performOperation(operator); return; }
+  });
+
+  // Keyboard support
+  window.addEventListener("keydown", (event) => {
+    const { key } = event;
+    if (/^[0-9]$/.test(key)) { inputDigit(key); return; }
+    if (key === ".") { inputDigit("."); return; }
+    if (key === "Escape") { clearAll(); return; }
+    if (key === "Backspace") { deleteLast(); return; }
+    if (key === "%") { percent(); return; }
+    if (key === "Enter" || key === "=") { equals(); return; }
+    if (["+", "-", "*", "/"].includes(key)) {
+      const opMap = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+      performOperation(opMap[key]);
+    }
+  });
+
+  updateDisplay(currentValue);
+})();
+
 "use strict";
 
 const displayElement = document.getElementById("display");
